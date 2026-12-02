@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Create account - Training Index{% endblock %}
+{% block content %}
+<div class="panel auth">
+  <h1>Create account</h1>
+  <form method="post">
+    <label for="name">Full name</label>
+    <input id="name" name="name" required autofocus>
+    <label for="employee_id">Employee ID</label>
+    <input id="employee_id" name="employee_id" required>
+    <label for="department">Department</label>
+    <input id="department" name="department" required>
+    <label for="designation">Designation</label>
+    <input id="designation" name="designation" required>
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" required>
+    <label for="password">Password (6+ characters)</label>
+    <input id="password" type="password" name="password" minlength="6" required>
+    <p><button class="btn" type="submit">Create account</button></p>
+  </form>
+  <p class="meta">Already registered? <a href="{{ url_for('home') }}">Log in</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ training.title }} - Training Index{% endblock %}
+{% block content %}
+<h1>{{ training.title }} <span class="tag {{ {'Closed': 'closed', 'Completed': 'done', 'Ongoing': 'ok', 'Upcoming': ''}[training.display_status] }}">{{ training.display_status }}</span></h1>
+<p class="sub">{{ training.start_date.strftime('%d %b %Y') }} to {{ training.end_date.strftime('%d %b %Y') }}.
+  Trainer: {{ training.trainer or 'not assigned' }}. Location: {{ training.location or 'not set' }}.</p>
+<div class="panel" style="margin-bottom:20px">{{ training.description or 'No description provided.' }}</div>
+
+<h2>Participants ({{ training.enrollments|length }} / {{ training.capacity }})</h2>
+
+<div class="panel" style="margin-bottom:16px">
+  {% if available_users %}
+  <form class="row" method="post" action="{{ url_for('participant_add', training_id=training.id) }}">
+    <select name="user_id" aria-label="Registered user" style="width:auto;min-width:260px" required>
+      <option value="">Choose a registered user</option>
+      {% for u in available_users %}
+      <option value="{{ u.id }}">{{ u.name }} ({{ u.employee_id or u.email }})</option>
+      {% endfor %}
+    </select>
+    <select name="attendance_status" aria-label="Attendance status" style="width:auto">
+      {% for s in ['Pending', 'Present', 'Absent'] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+    </select>
+    <button class="btn" type="submit">Add participant</button>
+  </form>
+  {% else %}
+  <span class="meta">Every registered user is already a participant, or nobody has registered yet.</span>
+  {% endif %}
+</div>
+
+<div class="scroll">
+<table>
+  <thead><tr><th>Employee name</th><th>Employee ID</th><th>Department</th><th>Designation</th><th>Attendance status</th><th></th></tr></thead>
+  <tbody>
+  {% for e in training.enrollments %}
+    <tr>
+      <td>{{ e.user.name }}</td>
+      <td>{{ e.user.employee_id or '-' }}</td>
+      <td>{{ e.user.department or '-' }}</td>
+      <td>{{ e.user.designation or '-' }}</td>
+      <td>
+        <form class="row" method="post" action="{{ url_for('set_attendance', enrollment_id=e.id) }}">
+          <select name="attendance_status" aria-label="Attendance status" style="width:auto">
+            {% for s in ['Pending', 'Present', 'Absent'] %}
+            <option value="{{ s }}" {{ 'selected' if e.attendance_status == s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn small" type="submit">Save</button>
+        </form>
+      </td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('participant_remove', enrollment_id=e.id) }}"
+              onsubmit="return confirm('Remove this participant?')">
+          <button class="btn danger small" type="submit">Remove</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">No participants yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p><a href="{{ url_for('admin_dashboard') }}">Back to dashboard</a></p>
+{% endblock %}

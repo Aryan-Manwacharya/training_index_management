@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Trainings - Training Index{% endblock %}
+{% block content %}
+<h1>Available trainings</h1>
+<p class="sub">Welcome, {{ current_user.name }}. Pick a training and enrol.</p>
+
+<form class="search" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by title">
+  <button class="btn" type="submit">Search</button>
+</form>
+
+{% if trainings %}
+<div class="grid">
+  {% for t in trainings %}
+  <article class="card">
+    <h3>{{ t.title }}</h3>
+    <p class="meta">{{ t.start_date.strftime('%d %b %Y') }} to {{ t.end_date.strftime('%d %b %Y') }}</p>
+    {% if t.trainer %}<p class="meta">Trainer: {{ t.trainer }}</p>{% endif %}
+    {% if t.location %}<p class="meta">Location: {{ t.location }}</p>{% endif %}
+    <p>{{ t.description or 'No description provided.' }}</p>
+    <p class="meta">{{ t.seats_left }} of {{ t.capacity }} seats left</p>
+    <div class="actions">
+      {% if t.id in enrolled_ids %}
+        <span class="tag ok">Enrolled: {{ enrolled_ids[t.id] }}</span>
+        <form class="inline" method="post" action="{{ url_for('unenroll', training_id=t.id) }}">
+          <button class="btn ghost small" type="submit">Cancel enrolment</button>
+        </form>
+      {% elif t.seats_left > 0 %}
+        <form method="post" action="{{ url_for('enroll', training_id=t.id) }}">
+          <button class="btn" type="submit">Enrol</button>
+        </form>
+      {% else %}
+        <span class="tag closed">Full</span>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+  <div class="panel">No active trainings{% if q %} match "{{ q }}"{% endif %}. Check back soon.</div>
+{% endif %}
+{% endblock %}

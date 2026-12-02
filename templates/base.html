@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Training Index{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="nav">
+    <span class="brand">Training Index</span>
+    {% if current_user and current_user.role == 'admin' %}
+      <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('training_new') }}">Add training</a>
+      <a href="{{ url_for('admin_users') }}">Users</a>
+      <a href="{{ url_for('logout') }}">Log out</a>
+    {% elif current_user %}
+      <span>{{ current_user.name }}</span>
+      <a href="{{ url_for('logout') }}">Log out</a>
+    {% else %}
+      <a href="{{ url_for('home') }}">Log in</a>
+    {% endif %}
+  </nav>
+  <main class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script>
+    // If the browser restores this page from its back/forward cache, reload it so
+    // a logged-out visitor cannot see an old page.
+    window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if training else 'Add' }} training - Training Index<script>
+  const s = document.getElementById("start_date"), e = document.getElementById("end_date");
+  s.addEventListener("change", () => { if (s.value) e.min = s.value; });
+</script>
+{% endblock %}
+{% block content %}
+<h1>{{ 'Edit training' if training else 'Add training' }}</h1>
+<div class="panel">
+<form method="post">
+  <label for="title">Title</label>
+  <input id="title" name="title" required value="{{ training.title if training else '' }}">
+
+  <label for="description">Description</label>
+  <textarea id="description" name="description" rows="4">{{ training.description if training else '' }}</textarea>
+
+  <div class="row2">
+    <div><label for="trainer">Trainer</label>
+      <input id="trainer" name="trainer" value="{{ training.trainer if training else '' }}"></div>
+    <div><label for="location">Location</label>
+      <input id="location" name="location" value="{{ training.location if training else '' }}"></div>
+    <div><label for="start_date">Start date</label>
+      <input id="start_date" type="date" name="start_date" required {% if today %}min="{{ today }}"{% endif %} value="{{ training.start_date if training else '' }}"></div>
+    <div><label for="end_date">End date</label>
+      <input id="end_date" type="date" name="end_date" required {% if today %}min="{{ today }}"{% endif %} value="{{ training.end_date if training else '' }}"></div>
+    <div><label for="capacity">Capacity</label>
+      <input id="capacity" type="number" min="1" name="capacity" value="{{ training.capacity if training else 30 }}"></div>
+    <div><label for="status">Status</label>
+      <select id="status" name="status">
+        {% for s in ['Active', 'Closed'] %}
+        <option value="{{ s }}" {{ 'selected' if training and training.status == s }}>{{ s }}</option>
+        {% endfor %}
+      </select></div>
+  </div>
+  <p class="row" style="margin-top:20px">
+    <button class="btn" type="submit">Save training</button>
+    <a class="btn ghost" href="{{ url_for('admin_dashboard') }}">Cancel</a>
+  </p>
+</form>
+</div>
+{% endblock %}

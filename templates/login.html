@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in - Training Index{% endblock %}
+{% block content %}
+<div class="panel auth">
+  <h1>Log in</h1>
+  <p class="sub">Use your email and password. Admins and users sign in here.</p>
+  <form method="post" action="{{ url_for('user_login') }}">
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" required autofocus>
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" required>
+    <p><button class="btn" type="submit">Log in</button></p>
+  </form>
+  <p class="meta">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</div>
+{% endblock %}

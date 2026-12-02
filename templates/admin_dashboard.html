@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Training Index{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between">
+  <div><h1>Dashboard</h1><p class="sub">Manage the training index.</p></div>
+  <a class="btn" href="{{ url_for('training_new') }}">Add training</a>
+</div>
+
+<div class="stats">
+  <div class="stat"><b>{{ stats.trainings }}</b>Trainings</div>
+  <div class="stat"><b>{{ stats.active }}</b>Upcoming or ongoing</div>
+  <div class="stat"><b>{{ stats.users }}</b>Registered users</div>
+  <div class="stat"><b>{{ stats.enrollments }}</b>Enrolments</div>
+</div>
+
+<div class="scroll">
+<table>
+  <thead><tr><th>Title</th><th>Dates</th><th>Trainer</th><th>Enrolled</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for t in trainings %}
+    <tr>
+      <td><a href="{{ url_for('training_detail', training_id=t.id) }}">{{ t.title }}</a></td>
+      <td>{{ t.start_date.strftime('%d %b %Y') }} to {{ t.end_date.strftime('%d %b %Y') }}</td>
+      <td>{{ t.trainer or '-' }}</td>
+      <td>{{ t.enrollments|length }} / {{ t.capacity }}</td>
+      <td><span class="tag {{ {'Closed': 'closed', 'Completed': 'done', 'Ongoing': 'ok', 'Upcoming': ''}[t.display_status] }}">{{ t.display_status }}</span></td>
+      <td>
+        <a class="btn ghost small" href="{{ url_for('training_edit', training_id=t.id) }}">Edit</a>
+        <form class="inline" method="post" action="{{ url_for('training_delete', training_id=t.id) }}"
+              onsubmit="return confirm('Delete this training and its enrolments?')">
+          <button class="btn danger small" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">No trainings yet. Add the first one.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

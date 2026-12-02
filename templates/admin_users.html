@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Users - Training Index{% endblock %}
+{% block content %}
+<h1>Registered users</h1>
+<p class="sub">People who can log in on the home page.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Employee name</th><th>Employee ID</th><th>Department</th><th>Designation</th><th>Email</th><th>Trainings</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.name }}</td><td>{{ u.employee_id or '-' }}</td>
+      <td>{{ u.department or '-' }}</td><td>{{ u.designation or '-' }}</td>
+      <td>{{ u.email }}</td><td>{{ u.enrollments|length }}</td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('user_delete', user_id=u.id) }}"
+              onsubmit="return confirm('Remove this user and their enrolments?')">
+          <button class="btn danger small" type="submit">Remove</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7">No users have registered yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
